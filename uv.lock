@@ -48,7 +48,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "flask", specifier = ">=3.0,<4" },
-    { name = "gunicorn", specifier = ">=22" },
+    { name = "gunicorn", specifier = ">=27,<28" },
 ]
 
 [package.metadata.requires-dev]

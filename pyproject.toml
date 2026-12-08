@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "flask>=3.0,<4",
-    "gunicorn>=22",
+    "gunicorn>=27,<28",
 ]
 
 [dependency-groups]
@@ -20,11 +20,12 @@ dev = [
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = ["energie"]
+# Vorlagen und statische Dateien als Daten-Unterpakete (namespaces) mitliefern
+[tool.setuptools.packages.find]
+include = ["energie*"]
 
 [tool.setuptools.package-data]
-energie = ["schema.sql", "templates/*", "static/**/*"]
+"*" = ["*.sql", "*.html", "*.js", "*.css", "*.png", "*.svg", "*.woff2", "*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

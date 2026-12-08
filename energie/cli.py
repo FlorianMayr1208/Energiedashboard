@@ -8,13 +8,53 @@ from pathlib import Path
 import click
 from flask import Flask
 
-from . import legacy, wetter
-from .backup import backup_erstellen
-from .db import verbinden
-from .zeit import heute
+from . import legacy, repo, wetter
+from .backup import backup_erstellen, backup_status
+from .db import MIGRATIONEN, verbinden
+from .zeit import TZ, aus_db, heute
 
 
 def register(app: Flask) -> None:
+    @app.cli.command("status")
+    def status_befehl() -> None:
+        """Kurzübersicht: Datenbank, Datenbestand, letztes Backup, Wetter-Cache."""
+        with closing(verbinden(app.config["DATABASE"])) as conn:
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+
+            def anzahl(tabelle: str) -> int:
+                return conn.execute(f"SELECT COUNT(*) FROM {tabelle}").fetchone()[0]
+
+            ablesungen = {
+                r["medium"]: (r["n"], r["letzte"])
+                for r in conn.execute(
+                    "SELECT medium, COUNT(*) AS n, MAX(zeitpunkt) AS letzte "
+                    "FROM ablesung GROUP BY medium"
+                )
+            }
+            ort = wetter.standort(conn)
+            wetter_tage = anzahl("wetter_tag")
+            archiv_bis = repo.letzter_archivtag(conn)
+            abrechnungen, tarife = anzahl("abrechnung"), anzahl("tarif")
+        backup = backup_status(Path(app.config["BACKUP_DIR"]))
+
+        click.echo(f"Datenbank:    {app.config['DATABASE']}")
+        click.echo(f"Schema:       Version {version} von {len(MIGRATIONEN)}")
+        for medium in ("strom", "gas"):
+            n, letzte = ablesungen.get(medium, (0, None))
+            zuletzt = f", letzte {aus_db(letzte).astimezone(TZ):%d.%m.%Y %H:%M}" if letzte else ""
+            click.echo(f"Ablesungen:   {medium} {n}{zuletzt}")
+        click.echo(f"Abrechnungen: {abrechnungen} · Tarife: {tarife}")
+        click.echo(
+            f"Backup:       {backup['anzahl']} vorhanden"
+            + (f", letztes {backup['datei']}" if backup["datei"] else "")
+        )
+        click.echo(
+            f"Wetter:       {ort[2] or 'Standort gesetzt'}, {wetter_tage} Tage, Archiv bis "
+            f"{archiv_bis:%d.%m.%Y}"
+            if ort and archiv_bis
+            else f"Wetter:       {'kein Standort gesetzt' if not ort else 'noch nicht geladen'}"
+        )
+
     @app.cli.command("backup")
     def backup_befehl() -> None:
         """Sicherung der Datenbank nach data/backups/ (ältere werden aufgeräumt)."""

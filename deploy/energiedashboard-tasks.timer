@@ -1,0 +1,11 @@
+[Unit]
+Description=Energiedashboard: täglich Backup und Wetterdaten
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=15min
+# War der Pi um 3 Uhr aus, wird der Lauf nach dem Start nachgeholt
+Persistent=true
+
+[Install]
+WantedBy=timers.target
