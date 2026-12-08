@@ -100,9 +100,11 @@ def medium_auswerten(medium: str, e: Eingangsdaten, hgt: gm.Hgt, aufloesung: str
     beobachtungen: list[gm.Beobachtung] = []
     if medium == "gas" and hgt.verfuegbar:
         ab = add_jahre(heute, -MODELL_FENSTER_JAHRE)
-        beobachtungen = gm.beobachtungen_aus_intervallen(
-            ivs, hgt, tagesbeginn(ab, tz), tz
-        ) + gm.beobachtungen_aus_abrechnungen(abrechnungen, hgt, ab, reihe)
+        beobachtungen = gm.beobachtungen_aus_intervallen(ivs, hgt, tagesbeginn(ab, tz), tz)
+        # Abrechnungen nur, solange die Ablesungen noch kein ganzes Jahr abdecken –
+        # danach beschreiben sie älteres Verhalten und verzerren eher.
+        if sum(x.tage for x in beobachtungen) < gm.TAGE_OHNE_ABRECHNUNGEN:
+            beobachtungen += gm.beobachtungen_aus_abrechnungen(abrechnungen, hgt, ab, reihe)
         modell = gm.schaetze_modell(beobachtungen)
         if modell and modell.status == "vorlaeufig":
             hinweise.append(

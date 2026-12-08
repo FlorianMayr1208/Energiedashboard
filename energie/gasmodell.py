@@ -21,6 +21,7 @@ from .modelle import Abrechnung
 from .zeit import TZ, tage_bereich
 
 MIN_BEOBACHTUNGEN = 4
+TAGE_OHNE_ABRECHNUNGEN = 330  # ab so vielen Ablesetagen keine Abrechnungen mehr im Modell
 GLAETTUNG_TAGE = 15
 
 

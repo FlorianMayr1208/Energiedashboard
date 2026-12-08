@@ -122,3 +122,14 @@ def test_leere_datenbank():
         assert ergebnis["medien"][m]["laufend"] is None
         assert ergebnis["medien"][m]["reihe"] == []
         assert ergebnis["medien"][m]["prognose"] is None
+
+
+def test_abrechnungen_nur_solange_ablesungen_kein_jahr_abdecken():
+    abl, temps = _haushalt()
+    abr = [a for a in HISTORISCHE_ABRECHNUNGEN if a.medium == "gas"]
+    voll = auswerten(Eingangsdaten(abl, abr, [FAKTOR_1], temps, P, JETZT))["medien"]["gas"]
+    assert voll["modell"]["aus_abrechnungen"] == 0
+
+    kurz = [a for a in abl if a.zeitpunkt >= lokal("2026-03-01 00:00")]  # nur ~5 Monate
+    wenig = auswerten(Eingangsdaten(kurz, abr, [FAKTOR_1], temps, P, JETZT))["medien"]["gas"]
+    assert wenig["modell"]["aus_abrechnungen"] == 2

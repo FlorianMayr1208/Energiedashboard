@@ -38,6 +38,14 @@ SHELL_DATEIEN = [
     "vendor/chart.umd.min.js",
     "icons/icon-192.png",
 ]
+# Schriften werden aus dem CSS ohne Versions-Parameter geladen
+SCHRIFTEN = [
+    "barlow-latin-400-normal.woff2",
+    "barlow-latin-500-normal.woff2",
+    "barlow-latin-600-normal.woff2",
+    "barlow-condensed-latin-500-normal.woff2",
+    "barlow-condensed-latin-600-normal.woff2",
+]
 
 
 @bp.get("/")
@@ -71,7 +79,8 @@ def service_worker():
             "sw.js",
             version=v,
             shell=["/", "/eingabe", "/verwaltung"]
-            + [f"/static/{datei}?v={v}" for datei in SHELL_DATEIEN],
+            + [f"/static/{datei}?v={v}" for datei in SHELL_DATEIEN]
+            + [f"/static/fonts/{datei}" for datei in SCHRIFTEN],
         )
     )
     antwort.mimetype = "application/javascript"
