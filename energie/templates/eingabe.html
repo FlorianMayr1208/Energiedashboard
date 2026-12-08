@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titel %}Ablesen · Energiedashboard{% endblock %}
+{% block inhalt %}
+<main class="seite schmal">
+  <div class="seitentitel">
+    <h1>Zählerstände ablesen</h1>
+    <p>Mindestens einen Zähler eintragen.</p>
+  </div>
+
+  <form id="formular" class="einblenden" novalidate>
+    {% for medium, name, einheit in [("strom", "Strom", "kWh"), ("gas", "Gas", "m³")] %}
+    <section class="karte zaehler-karte medium-{{ medium }}" data-medium="{{ medium }}">
+      <div class="zaehler-kopf">
+        <h2 class="medium medium-{{ medium }}">{{ name }}</h2>
+        <div class="zuletzt">
+          <span data-rolle="zaehlwerk"><span class="zaehlwerk-leer">lädt …</span></span>
+          <small data-rolle="zuletzt"></small>
+        </div>
+      </div>
+      <div class="feld">
+        <label for="stand-{{ medium }}">Neuer Zählerstand</label>
+        <div class="einheit-feld">
+          <input id="stand-{{ medium }}" name="{{ medium }}" type="text" inputmode="decimal" autocomplete="off"
+                 class="eingabe-gross" placeholder="{{ '12.345,6' if medium == 'strom' else '6.789,12' }}"
+                 aria-describedby="vorschau-{{ medium }}">
+          <span class="einheit">{{ einheit }}</span>
+        </div>
+        <div class="vorschau" id="vorschau-{{ medium }}" aria-live="polite"></div>
+      </div>
+      <div class="feld">
+        <label class="schalter"><input type="checkbox" data-rolle="tausch"> Neuer Zähler eingebaut</label>
+        <div data-rolle="tausch-felder" hidden>
+          <div class="feld">
+            <label for="endstand-{{ medium }}">Endstand des alten Zählers (falls bekannt)</label>
+            <div class="einheit-feld">
+              <input id="endstand-{{ medium }}" type="text" inputmode="decimal" autocomplete="off">
+              <span class="einheit">{{ einheit }}</span>
+            </div>
+            <span class="hilfe">Oben dann den Anfangsstand des neuen Zählers eintragen.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="karte">
+      <div class="zeitpunkt-zeile">
+        <div>
+          <div class="feld-titel">Zeitpunkt</div>
+          <div class="zeitpunkt-anzeige" id="zeitpunkt-anzeige">jetzt</div>
+        </div>
+        <button type="button" class="knopf knopf-klein" id="zeitpunkt-aendern">Ändern</button>
+      </div>
+      <div class="feld" id="zeitpunkt-feld" hidden>
+        <label for="zeitpunkt">Ablesezeitpunkt</label>
+        <input id="zeitpunkt" type="datetime-local">
+        <span class="hilfe">Für nachgetragene Ablesungen.</span>
+      </div>
+      <div class="feld">
+        <label for="notiz">Notiz <span class="hilfe">(optional)</span></label>
+        <input id="notiz" type="text" maxlength="500" placeholder="z.B. Urlaub, neue Therme …">
+      </div>
+    </section>
+
+    <div id="meldungen" class="karte" hidden></div>
+
+    <div style="margin-top: 16px">
+      <button type="submit" class="knopf knopf-haupt knopf-breit" id="speichern">Speichern</button>
+    </div>
+  </form>
+</main>
+{% endblock %}
+{% block skripte %}
+<script src="{{ url_for('static', filename='js/eingabe.js', v=asset_version) }}"></script>
+{% endblock %}

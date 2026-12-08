@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block titel %}Auswertung · Energiedashboard{% endblock %}
+{% block inhalt %}
+<main class="seite">
+  <div class="seitentitel">
+    <h1>Auswertung</h1>
+    <p id="stand"></p>
+  </div>
+
+  <div class="filterzeile">
+    <div class="segmente" role="group" aria-label="Auflösung der Verbrauchsdiagramme">
+      <button type="button" data-aufloesung="tag">Tag</button>
+      <button type="button" data-aufloesung="woche">Woche</button>
+      <button type="button" data-aufloesung="monat">Monat</button>
+    </div>
+    <span class="rechts" id="wetterstatus"></span>
+  </div>
+
+  <div id="ladefehler"></div>
+
+  <div class="raster-2 einblenden">
+    {% for medium, name in [("strom", "Strom"), ("gas", "Gas")] %}
+    <section class="karte" id="medium-{{ medium }}" data-medium="{{ medium }}">
+      <div class="karte-kopf">
+        <div>
+          <h2 class="medium medium-{{ medium }}">{{ name }}</h2>
+          <div class="unterzeile" data-rolle="periode">&nbsp;</div>
+        </div>
+      </div>
+      <div class="kennzahlen" data-rolle="kennzahlen"></div>
+
+      <div class="etikett"><span>Verbrauch je <span data-rolle="aufloesung-name">Monat</span></span></div>
+      <div class="diagramm" data-rolle="reihe"></div>
+      <div class="legende" data-rolle="reihe-legende" hidden>
+        <span><i data-rolle="swatch-voll"></i>vollständig belegt</span>
+        <span><i data-rolle="swatch-teil"></i>nur teilweise durch Ablesungen belegt</span>
+      </div>
+      <details class="tabellenansicht">
+        <summary>Als Tabelle anzeigen</summary>
+        <div class="tabelle-rahmen" data-rolle="reihe-tabelle"></div>
+      </details>
+
+      <div class="etikett">Abrechnungsjahre im Vergleich</div>
+      <div class="unterzeile" data-rolle="perioden-text"></div>
+      <div class="diagramm" data-rolle="perioden" style="height: 220px"></div>
+      <details class="tabellenansicht">
+        <summary>Als Tabelle anzeigen</summary>
+        <div class="tabelle-rahmen" data-rolle="perioden-tabelle"></div>
+      </details>
+
+      <div data-rolle="modell"></div>
+      <ul class="hinweise" data-rolle="hinweise"></ul>
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="etikett" style="margin-top: 32px">Ablesungen</div>
+  <div class="raster-2">
+    {% for medium, name in [("strom", "Strom"), ("gas", "Gas")] %}
+    <section class="karte" data-tabelle="{{ medium }}">
+      <div class="karte-kopf">
+        <h2 class="medium medium-{{ medium }}">{{ name }}</h2>
+        <a class="knopf knopf-klein" href="/eingabe">+ Ablesen</a>
+      </div>
+      <div class="tabelle-rahmen" data-rolle="tabelle"></div>
+      <div class="knopfleiste" style="margin-top: 10px">
+        <button type="button" class="knopf knopf-leise knopf-klein" data-rolle="alle" hidden>Alle anzeigen</button>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</main>
+
+<dialog id="dialog-ablesung" aria-labelledby="dialog-titel">
+  <form id="form-ablesung" novalidate>
+    <h2 id="dialog-titel">Ablesung bearbeiten</h2>
+    <div class="feld">
+      <label for="d-zeitpunkt">Zeitpunkt</label>
+      <input id="d-zeitpunkt" name="zeitpunkt" type="datetime-local" required>
+    </div>
+    <div class="feld">
+      <label for="d-stand">Zählerstand <span class="hilfe" data-rolle="einheit"></span></label>
+      <input id="d-stand" name="stand" type="text" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="feld">
+      <label class="schalter"><input type="checkbox" name="neuer_zaehler"> Neuer Zähler (Zählertausch)</label>
+    </div>
+    <div class="feld" data-rolle="endstand" hidden>
+      <label for="d-endstand">Endstand des alten Zählers</label>
+      <input id="d-endstand" name="endstand_alt" type="text" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="feld">
+      <label for="d-notiz">Notiz</label>
+      <input id="d-notiz" name="notiz" type="text" maxlength="500">
+    </div>
+    <div data-rolle="meldung" style="margin-top: 14px"></div>
+    <div class="knopfleiste">
+      <button type="button" class="knopf" data-rolle="abbrechen">Abbrechen</button>
+      <button type="submit" class="knopf knopf-haupt">Speichern</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block skripte %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v=asset_version) }}"></script>
+{% endblock %}

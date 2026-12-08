@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block titel %}Verwaltung · Energiedashboard{% endblock %}
+{% block inhalt %}
+<main class="seite">
+  <div class="seitentitel">
+    <h1>Verwaltung</h1>
+    <p>Abrechnungen, Tarife, Standort und Datensicherung.</p>
+  </div>
+
+  <div class="einblenden">
+  <section class="karte" id="abrechnungen">
+    <div class="karte-kopf">
+      <div>
+        <h2>Jahresabrechnungen</h2>
+        <div class="unterzeile">Grundlage für Periodenvergleich und den Beginn des laufenden Abrechnungsjahres.</div>
+      </div>
+    </div>
+    <div class="tabelle-rahmen" data-rolle="liste"></div>
+    <div class="etikett" data-rolle="formtitel">Neue Abrechnung</div>
+    <form class="formular-raster" data-rolle="form" novalidate>
+      <div class="feld"><label for="a-medium">Medium</label>
+        <select id="a-medium" name="medium"><option value="strom">Strom</option><option value="gas">Gas</option></select></div>
+      <div class="feld"><label for="a-von">Von</label><input id="a-von" name="von" type="date" required></div>
+      <div class="feld"><label for="a-bis">Bis</label><input id="a-bis" name="bis" type="date" required></div>
+      <div class="feld"><label for="a-kwh">Verbrauch (kWh)</label><input id="a-kwh" name="verbrauch_kwh" type="text" inputmode="decimal" required></div>
+      <div class="feld" data-nur="gas"><label for="a-m3">Verbrauch (m³)</label><input id="a-m3" name="verbrauch_m3" type="text" inputmode="decimal"></div>
+      <div class="feld"><label for="a-kosten">Kosten brutto (€)</label><input id="a-kosten" name="kosten_brutto" type="text" inputmode="decimal"></div>
+      <div class="feld breit"><label for="a-notiz">Notiz</label><input id="a-notiz" name="notiz" type="text" maxlength="500"></div>
+      <div class="breit" data-rolle="meldung"></div>
+      <div class="knopfleiste breit">
+        <button type="submit" class="knopf knopf-haupt">Speichern</button>
+        <button type="button" class="knopf" data-rolle="abbrechen" hidden>Abbrechen</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="karte" id="tarife">
+    <div class="karte-kopf">
+      <div>
+        <h2>Tarife &amp; Gas-Umrechnung</h2>
+        <div class="unterzeile">Preise brutto inkl. Netzkosten, Abgaben und USt – wie auf der Abrechnung. Ein Tarif gilt bis zum nächsten „gültig ab“.</div>
+      </div>
+    </div>
+    <div class="tabelle-rahmen" data-rolle="liste"></div>
+    <div class="etikett" data-rolle="formtitel">Neuer Tarif</div>
+    <form class="formular-raster" data-rolle="form" novalidate>
+      <div class="feld"><label for="t-medium">Medium</label>
+        <select id="t-medium" name="medium"><option value="strom">Strom</option><option value="gas">Gas</option></select></div>
+      <div class="feld"><label for="t-ab">Gültig ab</label><input id="t-ab" name="gueltig_ab" type="date" required></div>
+      <div class="feld"><label for="t-ap">Arbeitspreis (ct/kWh)</label><input id="t-ap" name="arbeitspreis_ct_kwh" type="text" inputmode="decimal"></div>
+      <div class="feld"><label for="t-gp">Grundpreise (€/Jahr)</label><input id="t-gp" name="grundpreis_eur_jahr" type="text" inputmode="decimal"></div>
+      <div class="feld"><label for="t-tb">Teilbetrag (€/Monat)</label><input id="t-tb" name="teilbetrag_eur_monat" type="text" inputmode="decimal"></div>
+      <div class="feld"><label for="t-anz">Teilbeträge pro Jahr</label><input id="t-anz" name="teilbetraege_pro_jahr" type="number" min="1" max="12" value="12"></div>
+      <div class="feld" data-nur="gas"><label for="t-bw">Brennwert (kWh/m³)</label><input id="t-bw" name="brennwert" type="text" inputmode="decimal"></div>
+      <div class="feld" data-nur="gas"><label for="t-zz">Zustandszahl</label><input id="t-zz" name="zustandszahl" type="text" inputmode="decimal"></div>
+      <div class="feld breit"><label for="t-notiz">Notiz</label><input id="t-notiz" name="notiz" type="text" maxlength="500"></div>
+      <div class="breit" data-rolle="meldung"></div>
+      <div class="knopfleiste breit">
+        <button type="submit" class="knopf knopf-haupt">Speichern</button>
+        <button type="button" class="knopf" data-rolle="abbrechen" hidden>Abbrechen</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="karte" id="wetter">
+    <div class="karte-kopf">
+      <div>
+        <h2>Standort &amp; Wetter</h2>
+        <div class="unterzeile">Tagesmitteltemperaturen von Open-Meteo für die Heizgradtage. Gesendet wird nur der Ort (auf ~1 km gerundet).</div>
+      </div>
+    </div>
+    <dl class="statusliste" data-rolle="status"></dl>
+    <div class="etikett">Ort suchen</div>
+    <form class="knopfleiste" data-rolle="suche" novalidate>
+      <input type="search" name="q" placeholder="z.B. Wien, Graz, Linz …" style="flex: 1; min-width: 200px" aria-label="Ort">
+      <button type="submit" class="knopf">Suchen</button>
+    </form>
+    <ul class="ortsliste" data-rolle="orte"></ul>
+    <div class="knopfleiste" style="margin-top: 14px">
+      <button type="button" class="knopf" data-rolle="aktualisieren">Wetter jetzt aktualisieren</button>
+    </div>
+    <div data-rolle="meldung" style="margin-top: 12px"></div>
+
+    <div class="etikett">Heizgradtage</div>
+    <form class="formular-raster" data-rolle="hgt" novalidate>
+      <div class="feld"><label for="h-innen">Raumtemperatur (°C)</label><input id="h-innen" name="hgt_innen" type="text" inputmode="decimal"></div>
+      <div class="feld"><label for="h-grenze">Heizgrenze (°C)</label><input id="h-grenze" name="hgt_grenze" type="text" inputmode="decimal"></div>
+      <div class="feld"><button type="submit" class="knopf">Übernehmen</button></div>
+      <p class="hilfe breit">Österreichischer Standard: HGT 20/12 – an Tagen unter 12 °C zählt die Differenz zu 20 °C.</p>
+    </form>
+  </section>
+
+  <section class="karte" id="sicherung">
+    <div class="karte-kopf">
+      <div>
+        <h2>Export &amp; Sicherung</h2>
+        <div class="unterzeile">Am Raspberry Pi wird die Datenbank täglich gesichert (30 Tage aufbewahrt).</div>
+      </div>
+    </div>
+    <dl class="statusliste" data-rolle="status"></dl>
+    <div class="knopfleiste" style="margin-top: 14px">
+      <a class="knopf" href="/api/export.csv" download>Ablesungen als CSV</a>
+      <a class="knopf" href="/api/export.json" download>Alles als JSON</a>
+    </div>
+  </section>
+  </div>
+</main>
+{% endblock %}
+{% block skripte %}
+<script src="{{ url_for('static', filename='js/verwaltung.js', v=asset_version) }}"></script>
+{% endblock %}

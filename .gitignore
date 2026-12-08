@@ -23,3 +23,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Neue Datenablage
+data/*.db
+data/*.db-*
+data/backups/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/

@@ -1,0 +1,39 @@
+[project]
+name = "energiedashboard"
+version = "2.0.0"
+description = "Strom- und Gasverbrauch erfassen, auswerten und hochrechnen (Raspberry Pi, PWA)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0,<4",
+    "gunicorn>=27,<28",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "pillow>=10",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# Vorlagen und statische Dateien als Daten-Unterpakete (namespaces) mitliefern
+[tool.setuptools.packages.find]
+include = ["energie*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.sql", "*.html", "*.js", "*.css", "*.png", "*.svg", "*.woff2", "*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Umlaute, Pfeile und Gedankenstriche in Texten sind gewollt

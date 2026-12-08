@@ -1,0 +1,21 @@
+# Vorlage – wird von deploy/install.sh installiert und vom Timer täglich gestartet.
+# Manuell: sudo systemctl start energiedashboard-tasks.service
+[Unit]
+Description=Energiedashboard: Backup und Wetterdaten
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@USER@
+WorkingDirectory=@DIR@
+Environment=ENERGIE_DATA_DIR=@DIR@/data
+# Backup zuerst: schlägt es fehl, ist der Lauf als fehlgeschlagen markiert
+ExecStart=@DIR@/.venv/bin/flask --app energie backup
+ExecStart=@DIR@/.venv/bin/flask --app energie wetter-update
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=@DIR@/data

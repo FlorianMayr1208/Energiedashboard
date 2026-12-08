@@ -1,0 +1,28 @@
+# Vorlage – deploy/install.sh ersetzt @DIR@, @USER@ und @PORT@ und installiert sie nach
+# /etc/systemd/system/. Änderungen hier vornehmen, nicht in der installierten Kopie.
+[Unit]
+Description=Energiedashboard (Strom & Gas)
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@USER@
+WorkingDirectory=@DIR@
+Environment=ENERGIE_DATA_DIR=@DIR@/data
+# --preload: Migration/Startimport genau einmal, bevor die Worker starten
+ExecStart=@DIR@/.venv/bin/gunicorn --workers 2 --preload --timeout 120 \
+    --bind 0.0.0.0:@PORT@ --no-control-socket --access-logfile - \
+    'energie:create_app()'
+Restart=on-failure
+RestartSec=5
+
+# Härtung: nur das Datenverzeichnis ist beschreibbar
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=@DIR@/data
+
+[Install]
+WantedBy=multi-user.target
